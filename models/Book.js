@@ -21,7 +21,8 @@ const bookSchema = new mongoose.Schema(
 
     orderCount: { type: Number, default: 0, min: 0 },  // сколько раз заказана → "Nejoblíbenější"
 
-    coverUrl: { type: String },                        // настоящая обложка (позже)
+    coverUrl: { type: String },                        // картинка обложки
+    coverCredit: { type: String },                     // автор фото (например "Jan Novák / Unsplash")
     coverColor: { type: String, default: '#5b3a29' },  // цвет сгенерированной обложки
   },
   { timestamps: true }

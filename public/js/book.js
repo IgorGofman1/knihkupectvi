@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <a href="katalog.html?category=${encodeURIComponent(book.category)}">${esc(book.category)}</a>
     </p>
     <article class="product">
-      <div>${coverHTML(book, 'cover-lg')}</div>
+      <div>${coverHTML(book, 'cover-lg')}${book.coverCredit ? `<p class="cover-credit">Zdroj obálky: ${esc(book.coverCredit)}</p>` : ''}</div>
       <div>
         <p class="eyebrow">${esc(book.category)}</p>
         <h1>${esc(book.title)}</h1>

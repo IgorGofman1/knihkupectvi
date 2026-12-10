@@ -73,22 +73,7 @@ const Cart = {
   count() { return this.get().reduce((sum, i) => sum + i.quantity, 0); },
 };
 
-/* ================= Ikony (inline SVG, jeden styl: linka 1.6px) ================= */
-const ICONS = {
-  lamp: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 16h14l-3-9h-8z"/><path d="M20 16v14"/><path d="M14 33h12"/><path d="M17 20c0 1.7 1.3 3 3 3s3-1.3 3-3" opacity=".6"/><path d="M8 9l2 1.5M32 9l-2 1.5M20 3v2" opacity=".6"/></svg>',
-  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
-  moon: '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
-  sun: '<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-  burger: '<svg class="icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
-  close: '<svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  cookie: '<svg class="cookie-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4a16 16 0 1 0 16 16 5 5 0 0 1-6-5 5 5 0 0 1-5-6 5 5 0 0 1-5-5z"/><circle cx="14" cy="17" r="1.5"/><circle cx="21" cy="25" r="1.5"/><circle cx="13" cy="26" r="1"/><circle cx="27" cy="21" r="1"/></svg>',
-  // ozdoby na obálkách
-  star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 8.2L22 12l-8.2 1.8L12 22l-1.8-8.2L2 12l8.2-1.8z"/></svg>',
-  leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15z"/><path d="M5 19L14 10"/></svg>',
-  moonSmall: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 15.5A7.5 7.5 0 0 1 15 3z"/></svg>',
-  diamond: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8l4 4-4 4-4-4z"/></svg>',
-  sunSmall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
-};
+/* Web záměrně nepoužívá ikony ani emoji – jen text, typografii a skutečné obálky knih. */
 
 /* ================= UI pomocníci ================= */
 // Экранирование текста перед вставкой в HTML (защита от XSS)
@@ -105,25 +90,51 @@ function bookUrl(book) { return 'kniha.html?slug=' + encodeURIComponent(book.slu
 
 // Каждой книге стабильно (по названию) достаётся свой вариант дизайна обложки
 const COVER_VARIANTS = ['frame', 'circle', 'band', 'stripes', 'arch'];
-const COVER_ORNAMENTS = ['star', 'leaf', 'moonSmall', 'diamond', 'sunSmall'];
 function hashString(s) {
   let h = 0;
   for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return h;
 }
 
-// Обложка: настоящая картинка (если есть coverUrl) или дизайнерская CSS-обложка
+// Адрес картинки обложки нужного размера.
+//  - Open Library: -M (180 px) для карточек, -L (большая) для детальной страницы
+//  - Unsplash: обрезка 2:3 нужной ширины
+function coverSrc(url, width) {
+  if (/^https:\/\/covers\.openlibrary\.org\//.test(url)) {
+    return url.replace(/-[SML]\.jpg$/, width > 200 ? '-L.jpg' : '-M.jpg');
+  }
+  if (/^https:\/\/images\.unsplash\.com\//.test(url)) {
+    return `${url.split('?')[0]}?auto=format&fit=crop&crop=entropy&w=${width}&h=${Math.round(width * 1.5)}&q=70`;
+  }
+  return url;
+}
+
+// Настоящая обложка издания (на ней уже есть название) или фото, на которое мы пишем название сами
+function isRealCover(url) {
+  return !/^https:\/\/images\.unsplash\.com\//.test(url || '');
+}
+
+// Обложка книги:
+//  - coverUrl с настоящей обложкой → показываем картинку как есть;
+//  - фото (Unsplash) → фото + название и автор поверх;
+//  - нет картинки или она не загрузилась → дизайнерская CSS-обложка.
 function coverHTML(book, extraClass = '') {
   const color = /^#[0-9a-f]{3,8}$/i.test(book.coverColor || '') ? book.coverColor : '#5b3a29';
   const h = hashString(book.slug || book.title || '');
   const variant = COVER_VARIANTS[h % COVER_VARIANTS.length];
-  const ornament = ICONS[COVER_ORNAMENTS[(h >>> 3) % COVER_ORNAMENTS.length]];
   const label = `Obálka knihy ${book.title}${book.author ? ', ' + book.author : ''}`;
+  const big = extraClass.includes('cover-lg');
+  const w = big ? 600 : 180;
+  const kind = book.coverUrl ? (isRealCover(book.coverUrl) ? 'cover--real' : 'cover--photo') : '';
+  const photo = book.coverUrl
+    ? `<img src="${esc(coverSrc(book.coverUrl, w))}" srcset="${esc(coverSrc(book.coverUrl, w * 2))} 2x" alt=""
+         loading="lazy" width="${w}" height="${w * 1.5}"
+         onerror="this.parentNode.classList.remove('cover--photo','cover--real');this.remove()">`
+    : '';
   return `
-    <div class="cover cover--${variant} ${extraClass}" style="--cover:${color}" role="img" aria-label="${esc(label)}">
-      ${book.coverUrl ? `<img src="${esc(book.coverUrl)}" alt="" loading="lazy" width="400" height="600">` : ''}
+    <div class="cover cover--${variant} ${kind} ${extraClass}" style="--cover:${color}" role="img" aria-label="${esc(label)}">
+      ${photo}
       <span class="cover-title">${esc(book.title)}</span>
-      <span class="cover-ornament">${ornament}</span>
       <span class="cover-author">${esc(book.author)}</span>
     </div>`;
 }
@@ -170,13 +181,13 @@ function bindAddButtons(container) {
 
 const prefersReducedMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Анимация добавления в корзину: кнопка на секунду становится "✓ Přidáno",
+// Анимация добавления в корзину: кнопка на секунду становится "Přidáno",
 // а точка "летит" от кнопки к иконке корзины в шапке.
 function animateAddToCart(button) {
   if (!button) return;
   if (!button.dataset.label) button.dataset.label = button.textContent;
   button.classList.add('is-added');
-  button.textContent = '✓ Přidáno';
+  button.textContent = 'Přidáno';
   clearTimeout(button._addedTimer);
   button._addedTimer = setTimeout(() => {
     button.classList.remove('is-added');
@@ -222,8 +233,10 @@ const THEME_KEY = 'knihkupectvi_theme';
 function setTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* nevadí */ }
-  const btn = document.getElementById('theme-toggle');
-  if (btn) btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+  document.querySelectorAll('.theme-toggle').forEach((btn) => {
+    btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    btn.textContent = theme === 'dark' ? 'Světlý režim' : 'Tmavý režim';
+  });
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme === 'dark' ? '#15120f' : '#f5efe4');
 }
@@ -241,7 +254,6 @@ function renderLayout() {
       <div class="topbar">Doprava zdarma nad 1&nbsp;000&nbsp;Kč<span>·</span><span class="tb-extra">Expedice do 2 pracovních dnů</span></div>
       <div class="container header-inner">
         <a class="logo" href="/index.html" aria-label="Knihkupectví U Lampy – hlavní stránka">
-          ${ICONS.lamp}
           <span class="logo-text"><span class="logo-small">Knihkupectví</span><span class="logo-big">U Lampy</span></span>
         </a>
         <nav class="nav" id="main-nav" aria-label="Hlavní navigace">
@@ -249,37 +261,36 @@ function renderLayout() {
           ${link('katalog.html', 'Katalog')}
           ${link('katalog.html?sale=1', 'Akce')}
           ${link('o-nas.html', 'O nás')}
+          <button type="button" class="text-btn theme-toggle nav-theme" aria-pressed="false">Tmavý režim</button>
         </nav>
         <div class="header-actions">
-          <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Tmavý režim" aria-pressed="false">
-            ${ICONS.moon}${ICONS.sun}
-          </button>
+          <button type="button" class="text-btn theme-toggle header-theme" id="theme-toggle" aria-pressed="false">Tmavý režim</button>
           <a href="/kosik.html" class="cart-btn ${page === 'kosik.html' ? 'active' : ''}" aria-label="Košík">
-            ${ICONS.bag}<span class="cart-label">Košík</span>
+            <span class="cart-label">Košík</span>
             <span class="cart-badge" id="cart-count" aria-label="počet kusů">0</span>
           </a>
-          <button type="button" class="icon-btn menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">
-            ${ICONS.burger}${ICONS.close}
-          </button>
+          <button type="button" class="text-btn menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
         </div>
       </div>`;
 
     // Přepínač motivu
     const current = document.documentElement.getAttribute('data-theme') || 'light';
     setTheme(current);
-    document.getElementById('theme-toggle').addEventListener('click', () => {
+    header.querySelectorAll('.theme-toggle').forEach((btn) => btn.addEventListener('click', () => {
       setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    });
+    }));
 
     // Mobilní menu
     const toggle = header.querySelector('.menu-toggle');
     const closeMenu = () => {
       header.classList.remove('menu-open');
       toggle.setAttribute('aria-expanded', 'false');
+      toggle.textContent = 'Menu';
     };
     toggle.addEventListener('click', () => {
       const open = header.classList.toggle('menu-open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.textContent = open ? 'Zavřít' : 'Menu';
     });
     header.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', closeMenu));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
@@ -292,8 +303,7 @@ function renderLayout() {
       <div class="container footer-grid">
         <div class="footer-brand">
           <a class="logo" href="/index.html" aria-label="Knihkupectví U Lampy – hlavní stránka">
-            ${ICONS.lamp}
-            <span class="logo-text"><span class="logo-small">Knihkupectví</span><span class="logo-big">U Lampy</span></span>
+              <span class="logo-text"><span class="logo-small">Knihkupectví</span><span class="logo-big">U Lampy</span></span>
           </a>
           <p>Malé internetové knihkupectví pro ty, kdo rádi čtou při lampě. Studentský projekt – nejedná se o skutečný obchod.</p>
         </div>
@@ -380,7 +390,6 @@ function showCookieBar() {
   bar.setAttribute('role', 'dialog');
   bar.setAttribute('aria-labelledby', 'cookie-title');
   bar.innerHTML = `
-    ${ICONS.cookie}
     <p>
       <strong id="cookie-title">Cookies a osobní údaje</strong>
       Používáme jen <b>nezbytné úložiště prohlížeče</b> – pro obsah košíku,

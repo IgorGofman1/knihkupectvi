@@ -6,7 +6,7 @@ async function connectDB(uri) {
     throw new Error('Chybí MONGODB_URI. Vytvořte soubor .env podle .env.example.');
   }
   await mongoose.connect(uri);
-  console.log('✔ Připojeno k MongoDB');
+  console.log('Připojeno k MongoDB');
 }
 
 module.exports = connectDB;

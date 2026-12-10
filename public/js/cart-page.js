@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
       checkout.classList.add('hidden');
       success.classList.remove('hidden');
       success.innerHTML = `
-        <div class="icon">✔</div>
+        <p class="eyebrow success-eyebrow">Objednávka přijata</p>
         <h1>Děkujeme za objednávku!</h1>
         <p>Číslo vaší objednávky je <strong>${esc(result.orderNumber)}</strong>.</p>
         <p>Celková cena: <strong>${formatPrice(result.totalPrice)}</strong> (platba na dobírku).<br>

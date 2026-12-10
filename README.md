@@ -3,7 +3,7 @@
 Školní projekt: webová aplikace typu e-shop s backendem v **Node.js (Express)** a databází **MongoDB**.
 Frontend je napsán v čistém HTML, CSS a JavaScriptu bez frameworků.
 
-🔗 **GitHub repozitář:** https://github.com/IgorGofman1/knihkupectvi
+**GitHub repozitář:** https://github.com/IgorGofman1/knihkupectvi
 
 **Autor:** Dmytro Luhovenko, třída 3.D, SPŠE a VOŠ Pardubice (luhove.dm24@zaci.spse.cz)  
 **Školní rok:** 2026/2027
@@ -133,12 +133,17 @@ Písma **Fraunces** (nadpisy) a **Instrument Sans** (text) z Google Fonts. Svět
 (přepínač v hlavičce, volba se pamatuje), mobilní menu, animace při najetí na knihu, při scrollu
 a při vložení do košíku. Animace se vypnou, pokud má uživatel v systému zapnuté „omezit pohyb“.
 
-Obálky knih se generují v CSS (`coverHTML` v `public/js/common.js`) – každá kniha dostane podle
-názvu jednu z 5 variant. Pokud má kniha v databázi pole `coverUrl`, zobrazí se místo toho skutečný obrázek.
+**Obálky knih** jsou skutečné obálky vydání z katalogu [Open Library](https://openlibrary.org)
+(Covers API, `covers.openlibrary.org`). Pro řadu titulů tam české vydání s obálkou není, proto jsou
+některé obálky z anglických, německých či polských vydání; zdroj je uveden pod obálkou na stránce knihy
+(pole `coverCredit`). V reálném obchodě se obálky berou od distributora/nakladatele – stačí změnit `coverUrl`.
+Když se obálka nenačte, zobrazí se náhradní obálka vygenerovaná v CSS (`coverHTML` v `public/js/common.js`).
+
+**Ikony:** web záměrně nepoužívá žádné ikony ani emoji. Žánry ukazují skutečné obálky knih z databáze, výhody jsou očíslované a ovládací prvky v hlavičce jsou popsané slovy.
 
 ### Obrázky (k nahrazení)
 Všechny fotky jsou ze služby [Unsplash](https://unsplash.com) (Unsplash License, zdarma).
-V kódu jsou označené komentářem `🖼 OBRÁZEK`.
+V kódu jsou označené komentářem `OBRÁZEK`.
 
 | Kde | Soubor | Foto |
 |---|---|---|
@@ -146,6 +151,7 @@ V kódu jsou označené komentářem `🖼 OBRÁZEK`.
 | Pás s citátem | `public/index.html` | Sixteen Miles Out |
 | O nás | `public/o-nas.html` | Christopher Stites |
 | Stránka 404 | `public/404.html` | Abhishek Tewari |
+| Obálky knih | `seed/seed.js` (pole `coverUrl`) | Open Library, vydání uvedeno v `coverCredit` |
 
 Vlastní fotku stačí dát do `public/img/` a v atributu `src` přepsat adresu (např. `img/banner.jpg`).
 Když se obrázek nenačte, zobrazí se místo něj barevné pozadí.

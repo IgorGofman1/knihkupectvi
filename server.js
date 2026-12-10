@@ -45,9 +45,9 @@ app.use((err, req, res, next) => {
 async function start() {
   try {
     await connectDB(process.env.MONGODB_URI);
-    app.listen(PORT, () => console.log(`✔ Server běží na http://localhost:${PORT}`));
+    app.listen(PORT, () => console.log(`Server běží na http://localhost:${PORT}`));
   } catch (err) {
-    console.error('✖ Server se nepodařilo spustit:', err.message);
+    console.error('Server se nepodařilo spustit:', err.message);
     process.exit(1);
   }
 }

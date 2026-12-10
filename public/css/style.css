@@ -150,8 +150,9 @@ img { max-width: 100%; display: block; }
 .link-arrow::after { content: "→"; transition: transform .2s var(--ease); }
 .link-arrow:hover::after { transform: translateX(4px); }
 
-/* Ozdobný oddělovač ❦ */
-.fleuron { text-align: center; color: var(--accent); font-size: 1.4rem; margin: 0; }
+/* Ozdobný oddělovač */
+.fleuron { display: flex; justify-content: center; color: var(--accent); margin: 0; }
+.fleuron svg { width: 160px; height: 16px; }
 
 /* ---------- 4. Tlačítka ---------- */
 .btn {
@@ -570,7 +571,6 @@ input[type="checkbox"] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
 .field label .req, .req { color: var(--primary); }
 .field input.invalid, .field textarea.invalid { border-color: var(--error); background: var(--error-bg); }
 .field-error { color: var(--error); font-size: .86rem; min-height: 1.25em; }
-.field-error:not(:empty)::before { content: "⚠ "; }
 .checkbox { flex-direction: row; align-items: flex-start; gap: .7rem; padding: 1rem; border-radius: var(--radius-sm); background: var(--bg-2); }
 .checkbox input { margin-top: .3rem; flex-shrink: 0; }
 .checkbox label { font-weight: 400; }
@@ -641,7 +641,7 @@ input[type="checkbox"] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
   box-shadow: var(--shadow); opacity: 0; transform: translateY(-10px);
   transition: opacity .25s, transform .25s var(--ease); pointer-events: none; max-width: calc(100% - 2rem);
 }
-.toast::before { content: "✓"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #1f1b17; font-size: .8rem; font-weight: 700; flex-shrink: 0; }
+.toast .ico-check { width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--accent); color: #1f1b17; flex-shrink: 0; }
 .toast.show { opacity: 1; transform: none; }
 
 .fly-dot {
@@ -723,3 +723,79 @@ input[type="checkbox"] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-
 .card .price-old { margin-left: 0; margin-top: .2rem; }
 .buy-box p.stock-ok, .buy-box p.stock-no { display: flex; margin-top: .6rem; }
 .cover--band::before { height: 26%; }
+
+/* ---------- Fotografické obálky (pole coverUrl) ---------- */
+.cover--photo { background: var(--cover); }
+.cover--photo img { z-index: -2; }
+.cover--photo::before { display: none; }
+.cover--photo::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .35) 0 3%, rgba(255, 255, 255, .18) 3.6% 4.2%, transparent 6% 100%),
+    linear-gradient(180deg, rgba(10, 6, 4, .78) 0%, rgba(10, 6, 4, .15) 38%, rgba(10, 6, 4, .1) 62%, rgba(10, 6, 4, .8) 100%);
+}
+.cover--photo .cover-ornament { display: none; }
+.cover--photo .cover-title { text-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
+.cover--photo.cover--band .cover-author { color: #fffaf0; }
+
+/* ---------- Bez ikon: obálky v žánrech, typografie ---------- */
+.genre { gap: .5rem; padding: 1.1rem 1.1rem 1.2rem; }
+.genre-covers {
+  display: flex; align-items: flex-end; height: 96px; margin-bottom: .6rem; padding-left: 4px;
+}
+.genre-covers .cover {
+  width: 56px; flex-shrink: 0; margin-left: -22px; padding: 0; border-radius: 2px 5px 5px 2px;
+  box-shadow: 4px 4px 10px -2px rgba(31, 27, 23, .35); transition: transform .35s var(--ease);
+}
+.genre-covers .cover:first-child { margin-left: 0; transform: rotate(-6deg); }
+.genre-covers .cover:nth-child(2) { transform: translateY(-6px); z-index: 1; }
+.genre-covers .cover:nth-child(3) { transform: rotate(6deg); }
+.genre:hover .genre-covers .cover:first-child { transform: rotate(-10deg) translateX(-4px); }
+.genre:hover .genre-covers .cover:nth-child(3) { transform: rotate(10deg) translateX(4px); }
+.genre-covers .cover:not(.cover--real) .cover-title { font-size: .45rem; }
+.genre-covers .cover:not(.cover--real) .cover-author { display: none; }
+.genre-covers:empty { height: 0; margin: 0; }
+.genre--empty { opacity: .7; }
+
+.feature { align-items: baseline; }
+.feature-num {
+  font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 2.6rem; line-height: 1;
+  color: var(--primary); min-width: 2.8rem;
+}
+
+hr.rule { border: 0; height: 1px; background: var(--line); margin: 0; }
+.success-eyebrow { justify-content: center; }
+
+/* Textová tlačítka v hlavičce */
+.text-btn {
+  height: 40px; padding: 0 .95rem; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--ink);
+  font: 500 .9rem/1 var(--sans); cursor: pointer; white-space: nowrap;
+  transition: background-color .2s, border-color .2s;
+}
+.text-btn:hover { background: var(--surface); border-color: var(--ink-2); }
+.header-actions { gap: .5rem; }
+.cart-btn { padding: 0 1.1rem; }
+.menu-toggle { display: none; }
+@media (max-width: 860px) { .menu-toggle { display: inline-block; } }
+.nav-theme { display: none; }
+@media (max-width: 860px) {
+  .header-theme { display: none; }
+  .nav-theme { display: block; align-self: flex-start; margin-top: 1rem; height: 44px; }
+  .cart-btn .cart-label { display: inline; }
+}
+
+/* Toast bez ikony – akcentní proužek */
+.toast { border-left: 4px solid var(--accent); }
+
+.cover-credit { margin: 1rem 0 0; font-size: .78rem; color: var(--ink-2); text-align: center; }
+
+/* ---------- Skutečné obálky vydání (Open Library) ---------- */
+.cover--real { padding: 0; background: var(--bg-2); }
+.cover--real img { z-index: 0; }
+.cover--real::before { display: none; }
+.cover--real::after {  /* jemný hřbet a lesk, aby obálka vypadala jako kniha */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .28) 0 2.5%, rgba(255, 255, 255, .22) 3% 3.6%, transparent 6% 92%, rgba(0, 0, 0, .08));
+}
+.cover--real .cover-title, .cover--real .cover-author, .cover--real .cover-ornament { display: none; }
