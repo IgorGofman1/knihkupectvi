@@ -3,7 +3,7 @@
 Školní projekt: webová aplikace typu e-shop s backendem v **Node.js (Express)** a databází **MongoDB**.
 Frontend je napsán v čistém HTML, CSS a JavaScriptu bez frameworků.
 
-🔗 **GitHub repozitář:** https://github.com/UZIVATEL/knihkupectvi  ← *doplnit odkaz*
+🔗 **GitHub repozitář:** https://github.com/IgorGofman1/knihkupectvi
 
 **Autor:** Dmytro Luhovenko, třída 3.D, SPŠE a VOŠ Pardubice (luhove.dm24@zaci.spse.cz)  
 **Školní rok:** 2026/2027
