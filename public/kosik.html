@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Košík – Knihkupectví U Lampy</title>
+  <meta name="theme-color" content="#f5efe4">
+  <script>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('knihkupectvi_theme')}catch(e){}if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',t)})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Instrument+Sans:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+  <header id="site-header"></header>
+
+  <main id="obsah" class="container">
+    <!-- 1) Obsah košíku -->
+    <section id="cart-section">
+      <header class="page-head">
+        <p class="eyebrow">Váš nákup</p>
+        <h1>Nákupní košík</h1>
+      </header>
+      <div id="cart-content"><div class="state">Načítám košík…</div></div>
+    </section>
+
+    <!-- 2) Formulář s dodacími údaji (zobrazí se po kliknutí na „Objednat“) -->
+    <section id="checkout-section" class="checkout hidden" aria-labelledby="checkout-title">
+      <p class="eyebrow">Krok 2 ze 2</p>
+      <h2 id="checkout-title">Dodací údaje</h2>
+      <div id="form-message" class="form-message error hidden" role="alert"></div>
+
+      <form id="checkout-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="firstName">Jméno <span class="req" aria-hidden="true">*</span></label>
+            <input id="firstName" aria-describedby="err-firstName" name="firstName" autocomplete="given-name" required minlength="2" maxlength="50">
+            <span class="field-error" id="err-firstName" data-error-for="firstName" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="lastName">Příjmení <span class="req" aria-hidden="true">*</span></label>
+            <input id="lastName" aria-describedby="err-lastName" name="lastName" autocomplete="family-name" required minlength="2" maxlength="50">
+            <span class="field-error" id="err-lastName" data-error-for="lastName" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="email">E-mail <span class="req" aria-hidden="true">*</span></label>
+            <input id="email" aria-describedby="err-email" name="email" type="email" autocomplete="email" required maxlength="100" placeholder="jan.novak@example.cz">
+            <span class="field-error" id="err-email" data-error-for="email" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="phone">Telefon <span class="req" aria-hidden="true">*</span></label>
+            <input id="phone" aria-describedby="err-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+420 777 123 456">
+            <span class="field-error" id="err-phone" data-error-for="phone" aria-live="polite"></span>
+          </div>
+          <div class="field full">
+            <label for="street">Ulice a číslo popisné <span class="req" aria-hidden="true">*</span></label>
+            <input id="street" aria-describedby="err-street" name="street" autocomplete="street-address" required minlength="3" maxlength="100" placeholder="Dlouhá 12">
+            <span class="field-error" id="err-street" data-error-for="street" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="city">Město <span class="req" aria-hidden="true">*</span></label>
+            <input id="city" aria-describedby="err-city" name="city" autocomplete="address-level2" required minlength="2" maxlength="60">
+            <span class="field-error" id="err-city" data-error-for="city" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="zip">PSČ <span class="req" aria-hidden="true">*</span></label>
+            <input id="zip" aria-describedby="err-zip" name="zip" autocomplete="postal-code" required inputmode="numeric" placeholder="110 00">
+            <span class="field-error" id="err-zip" data-error-for="zip" aria-live="polite"></span>
+          </div>
+          <div class="field full">
+            <label for="note">Poznámka k objednávce</label>
+            <textarea id="note" aria-describedby="err-note" name="note" rows="3" maxlength="500"></textarea>
+            <span class="field-error" id="err-note" data-error-for="note" aria-live="polite"></span>
+          </div>
+          <div class="field full checkbox">
+            <input id="gdprConsent" aria-describedby="err-gdprConsent" name="gdprConsent" type="checkbox" required>
+            <label for="gdprConsent">Souhlasím se zpracováním osobních údajů za účelem vyřízení objednávky
+              (<a href="o-nas.html#gdpr" target="_blank" rel="noopener">více informací</a>). <span class="req" aria-hidden="true">*</span></label>
+          </div>
+          <span class="field-error" id="err-gdprConsent" data-error-for="gdprConsent" aria-live="polite"></span>
+        </div>
+
+        <p class="muted">Pole označená <span class="req" aria-hidden="true">*</span> jsou povinná. Platba proběhne na dobírku.</p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="back-to-cart">← Zpět ke košíku</button>
+          <button type="submit" class="btn" id="submit-order">Dokončit objednávku</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3) Potvrzení objednávky -->
+    <section id="success-section" class="success hidden" aria-live="polite"></section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/cart-page.js"></script>
+</body>
+</html>
